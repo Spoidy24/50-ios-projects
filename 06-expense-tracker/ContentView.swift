@@ -1,0 +1,50 @@
+// Expense Tracker
+// Expense log
+import SwiftUI
+
+
+struct Entry: Identifiable {
+    let id = UUID()
+    let name: String
+    let amount: Double
+}
+
+struct ContentView: View {
+    @State private var entries = [Entry(name: "Food", amount: 250), Entry(name: "Travel", amount: 120), Entry(name: "Recharge", amount: 299)]
+    @State private var name = ""
+    @State private var amount = ""
+    private var total: Double { entries.reduce(0) { $0 + $1.amount } }
+
+    var body: some View {
+        VStack {
+            Text(String(format: "Total: Rs %.0f", total))
+                .font(.title.bold()).padding(.top)
+            List {
+                ForEach(entries) { entry in
+                    HStack {
+                        Text(entry.name)
+                        Spacer()
+                        Text(String(format: "Rs %.0f", entry.amount)).bold()
+                    }
+                }
+                .onDelete { entries.remove(atOffsets: $0) }
+            }
+            HStack {
+                TextField("Name", text: $name).textFieldStyle(.roundedBorder)
+                TextField("Amount", text: $amount)
+                    .keyboardType(.decimalPad).textFieldStyle(.roundedBorder)
+                    .frame(width: 100)
+                Button("Add") {
+                    guard let value = Double(amount), !name.isEmpty else { return }
+                    entries.append(Entry(name: name, amount: value))
+                    name = ""; amount = ""
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .padding()
+        }
+        .navigationTitle("Expense Tracker")
+    }
+}
+
+#Preview { NavigationStack { ContentView() } }
